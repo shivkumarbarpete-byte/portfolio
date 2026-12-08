@@ -1,29 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
 
-function useScrollAnimation() {
+function useScrollAnimation(threshold = 0.08) {
   const ref = useRef(null)
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true)
+          observer.unobserve(element)
         }
       },
-      { threshold: 0.15 }
+      { threshold, rootMargin: '0px 0px -40px 0px' }
     )
 
-    if (ref.current) {
-      observer.observe(ref.current)
-    }
+    observer.observe(element)
 
     return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current)
-      }
+      observer.disconnect()
     }
-  }, [])
+  }, [threshold])
 
   return [ref, isVisible]
 }
